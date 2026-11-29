@@ -128,6 +128,34 @@
         "youtube": "https://youtube.com/watch?v=tdlnMF5Q7wQ&si=WtRazm7mLIJIwaAB"
       },
       "updated_at": "2026-11-05T03:17:16.375Z"
+    },
+    {
+      "theatre_id": "FH-THR-OD-003",
+      "id": "FH-THR-OD-003",
+      "region": "odisha",
+      "status": "active",
+      "photo_media_id": "adm_FH-THR-OD-003_photo",
+      "current_film_media_id": "adm_FH-THR-OD-003_poster",
+      "record_status": "published",
+      "published_at": "2026-11-29T10:47:57.631Z",
+      "created_at": "2026-11-29T10:47:57.631Z",
+      "rev": 1,
+      "prices_json": [],
+      "payment_qr_media_id": null,
+      "owner_user_id": null,
+      "photo_thumb_media_id": "adm_FH-THR-OD-003_thumb",
+      "name": "SAMLEI FILMHALL",
+      "owner_name": "SAMBHU BABU",
+      "district": "SAMBALPUR",
+      "address": "AINTHAPALI, SAMBALPUR",
+      "current_film_title": "THE OUTLAW",
+      "ticket_generator_url": null,
+      "meta_json": {
+        "phone": "9556979654",
+        "whatsapp": "9556979654"
+      },
+      "social_json": {},
+      "updated_at": "2026-11-29T10:47:57.631Z"
     }
   ],
   "media": {
@@ -142,6 +170,13 @@
     "adm_FH-THR-OD-RG-002_g1": "media/theatres/FH-THR-OD-RG-002/gallery-1.jpg?v=1793848035098",
     "adm_FH-THR-OD-RG-002_g2": "media/theatres/FH-THR-OD-RG-002/gallery-2.jpg?v=1793848035098",
     "adm_FH-THR-OD-RG-002_g3": "media/theatres/FH-THR-OD-RG-002/gallery-3.jpg?v=1793848035098",
-    "adm_FH-THR-OD-RG-002_g4": "media/theatres/FH-THR-OD-RG-002/gallery-4.jpg?v=1793848035098"
+    "adm_FH-THR-OD-RG-002_g4": "media/theatres/FH-THR-OD-RG-002/gallery-4.jpg?v=1793848035098",
+    "adm_FH-THR-OD-003_photo": "media/theatres/FH-THR-OD-003/photo.jpg?v=1795949275848",
+    "adm_FH-THR-OD-003_g1": "media/theatres/FH-THR-OD-003/gallery-1.jpg?v=1795949275848",
+    "adm_FH-THR-OD-003_g3": "media/theatres/FH-THR-OD-003/gallery-3.jpg?v=1795949275848",
+    "adm_FH-THR-OD-003_thumb": "media/theatres/FH-THR-OD-003/thumb.jpg?v=1795949275848",
+    "adm_FH-THR-OD-003_poster": "media/theatres/FH-THR-OD-003/poster.jpg?v=1795949275848",
+    "adm_FH-THR-OD-003_g2": "media/theatres/FH-THR-OD-003/gallery-2.jpg?v=1795949275848",
+    "adm_FH-THR-OD-003_g4": "media/theatres/FH-THR-OD-003/gallery-4.jpg?v=1795949275848"
   }
 }
