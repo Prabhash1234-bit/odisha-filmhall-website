@@ -8,7 +8,7 @@
   "record_status": "published",
   "published_at": "2026-11-29T10:47:57.631Z",
   "created_at": "2026-11-29T10:47:57.631Z",
-  "rev": 1,
+  "rev": 2,
   "prices_json": [],
   "payment_qr_media_id": null,
   "owner_user_id": null,
@@ -24,7 +24,7 @@
     "whatsapp": "9556979654"
   },
   "social_json": {},
-  "updated_at": "2026-11-29T10:47:57.631Z",
+  "updated_at": "2026-11-29T10:50:08.526Z",
   "gallery": {
     "items": [
       {
@@ -46,7 +46,7 @@
     ]
   },
   "media": {
-    "adm_FH-THR-OD-003_photo": "media/theatres/FH-THR-OD-003/photo.jpg?v=1795949275848",
+    "adm_FH-THR-OD-003_photo": "media/theatres/FH-THR-OD-003/photo.jpg?v=1795949408099",
     "adm_FH-THR-OD-003_poster": "media/theatres/FH-THR-OD-003/poster.jpg?v=1795949275848",
     "adm_FH-THR-OD-003_g1": "media/theatres/FH-THR-OD-003/gallery-1.jpg?v=1795949275848",
     "adm_FH-THR-OD-003_g2": "media/theatres/FH-THR-OD-003/gallery-2.jpg?v=1795949275848",
