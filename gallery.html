@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Latest Gallery - FilmHall Odisha</title>
 <link rel="stylesheet" href="style.css?v=20261014a">
+<script src="config.js?v=20261030a"></script>
 <style>
   .wrap { max-width:1100px; margin:0 auto; padding:0 16px; }
   .head { display:flex; align-items:center; justify-content:space-between; margin:20px 0; }
@@ -31,17 +32,21 @@
 </main>
 <footer><p id="footer-text">© 2026 FilmHall — An Unique Distribution System | All Rights Reserved</p></footer>
 <script>
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 async function load(){
   try{
-    const res = await fetch('community-config.json?_='+Date.now());
-    const cfg = await res.json();
+    const API=String(window.FILMHALL_OWNER_API||'').replace(/\/+$/,''), tk=sessionStorage.getItem('community_token');
+    if(!tk||!API){ sessionStorage.clear(); location.replace('community-login.html'); return; }
+    const res = await fetch(API+'/community/content',{headers:{Authorization:'Bearer '+tk}});
+    if(res.status===401||res.status===403){ sessionStorage.clear(); location.replace('community-login.html'); return; }
+    const cfg = (await res.json()).content||{};
     const list = (cfg.gallery||[]).filter(g=>g.published!==false);
     const grid=document.getElementById('grid'), empty=document.getElementById('empty');
     if(list.length===0){ empty.style.display='block'; return; }
     for(const g of list){
       const c=document.createElement('div');
       c.className='card';
-      c.innerHTML=`<img src="${g.image||''}" alt=""><div class="body"><div class="t">${g.title||''}</div>${g.description?'<div class="d">'+g.description+'</div>':''}</div>`;
+      c.innerHTML=`<img src="${esc(g.image)}" alt=""><div class="body"><div class="t">${esc(g.title)}</div>${g.description?'<div class="d">'+esc(g.description)+'</div>':''}</div>`;
       grid.appendChild(c);
     }
     if(cfg.footerText) document.getElementById('footer-text').textContent=cfg.footerText;
