@@ -1,13 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>
-  if (sessionStorage.getItem('community_auth') !== 'true') {
-    window.location.replace('community-login.html');
-  }
-</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
 <title>FilmHall Odisha — Community</title>
 <link rel="stylesheet" href="style.css?v=20261014a">
 <style>
@@ -51,12 +47,30 @@
   .vwatch { display:inline-block; margin-top:6px; color:#C21E56; font-weight:700; }
   .empty { text-align:center; color:#666; background:#fff; padding:28px; border-radius:12px; }
   footer { margin-top:60px; padding:26px 16px; text-align:center; background:#fff; border-top:1px solid #e5e7eb; color:#666; }
+  /* admin section */
+  .a-card { background:#fff; border:1px solid #e5e7eb; border-radius:12px; padding:16px; margin-bottom:16px; }
+  .a-card h3 { margin:0 0 6px; color:#C21E56; }
+  .a-note { margin:0 0 10px; color:#666; font-size:14px; }
+  .a-item { border:1px solid #eee; border-radius:10px; padding:12px; margin:12px 0; }
+  .a-prev { display:block; width:100%; max-width:320px; max-height:200px; object-fit:cover; border-radius:8px; border:1px solid #eee; background:#f3f3f3; margin-bottom:8px; }
+  .a-lab { display:block; margin:10px 0 4px; font-size:14px; color:#555; font-weight:600; }
+  .a-card input[type=text], .a-card input[type=url], .a-card textarea { width:100%; padding:10px; border:1px solid #ddd; border-radius:8px; font:inherit; }
+  .a-card textarea { min-height:70px; resize:vertical; }
+  .a-btns { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; align-items:center; }
+  .a-btn { padding:9px 14px; border:1px solid #ddd; background:#fff; border-radius:8px; font:inherit; cursor:pointer; }
+  .a-btn.main { background:linear-gradient(135deg,#C21E56,#8E1440); color:#fff; border:0; font-weight:700; }
+  .a-btn.del { color:#b3261e; }
+  .a-btn:disabled { opacity:.55; cursor:wait; }
+  #a-toast { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:#222; color:#fff; padding:10px 16px; border-radius:8px; display:none; max-width:90%; z-index:50; }
+  #a-toast.err { background:#b3261e; }
+  .logout { background:none; border:0; color:#C21E56; font:inherit; font-weight:700; cursor:pointer; margin-left:12px; }
 </style>
+<script src="config.js?v=20261030a"></script>
 </head>
 <body class="inner-page">
 <header class="inner-header">
   <a href="index.html"><img src="logo.png" class="logo" alt="FilmHall Odisha"></a>
-  <a class="back-link" href="index.html">&#8592; Back to Home</a>
+  <span><a class="back-link" href="index.html">&#8592; Back to Home</a><button class="logout" id="logout" type="button">Log out</button></span>
 </header>
 
 <div class="container">
@@ -77,7 +91,6 @@
   <section class="section">
     <div class="sec-head">
       <h2 class="sec-title">Gallery</h2>
-      <a class="viewall" href="gallery.html">View All ›</a>
     </div>
     <div class="h-scroll" id="banner-gallery"></div>
     <div class="empty" id="bg-empty" style="display:none;">No photos added yet.</div>
@@ -88,10 +101,10 @@
       <h2 class="sec-title">Our Social Community</h2>
     </div>
     <div class="social-grid">
-      <a id="s-fb" href="#" target="_blank" class="scard sb-fb" style="display:none;"><img class="sicon" src="https://upload.wikimedia.org/wikipedia/commons/5/51/Facebook_f_logo_%282019%29.svg"><span class="sname">Facebook</span></a>
-      <a id="s-ig" href="#" target="_blank" class="scard sb-ig" style="display:none;"><img class="sicon" src="https://upload.wikimedia.org/wikipedia/commons/e/e7/Instagram_logo_2016.svg"><span class="sname">Instagram</span></a>
-      <a id="s-yt" href="#" target="_blank" class="scard sb-yt" style="display:none;"><img class="sicon" src="https://upload.wikimedia.org/wikipedia/commons/0/09/YouTube_full-color_icon_%282017%29.svg"><span class="sname">YouTube</span></a>
-      <a id="s-ytg" href="#" target="_blank" class="scard sb-ytg" style="display:none;"><img class="sicon" src="https://upload.wikimedia.org/wikipedia/commons/0/09/YouTube_full-color_icon_%282017%29.svg"><span class="sname">YouTube Group</span></a>
+      <a id="s-fb" href="#" target="_blank" rel="noopener noreferrer" class="scard sb-fb" style="display:none;"><img class="sicon" alt="" src="https://upload.wikimedia.org/wikipedia/commons/5/51/Facebook_f_logo_%282019%29.svg"><span class="sname">Facebook</span></a>
+      <a id="s-ig" href="#" target="_blank" rel="noopener noreferrer" class="scard sb-ig" style="display:none;"><img class="sicon" alt="" src="https://upload.wikimedia.org/wikipedia/commons/e/e7/Instagram_logo_2016.svg"><span class="sname">Instagram</span></a>
+      <a id="s-yt" href="#" target="_blank" rel="noopener noreferrer" class="scard sb-yt" style="display:none;"><img class="sicon" alt="" src="https://upload.wikimedia.org/wikipedia/commons/0/09/YouTube_full-color_icon_%282017%29.svg"><span class="sname">YouTube</span></a>
+      <a id="s-ytg" href="#" target="_blank" rel="noopener noreferrer" class="scard sb-ytg" style="display:none;"><img class="sicon" alt="" src="https://upload.wikimedia.org/wikipedia/commons/0/09/YouTube_full-color_icon_%282017%29.svg"><span class="sname">YouTube Group</span></a>
     </div>
   </section>
 
@@ -112,41 +125,198 @@
     <div class="vgrid" id="vgrid"></div>
     <div class="empty" id="vempty" style="display:none;">No videos added yet.</div>
   </section>
+
+  <!-- shown only to the community admin -->
+  <section class="section" id="admin-sec" hidden>
+    <div class="sec-head"><h2 class="sec-title">Admin</h2></div>
+    <p class="a-note">Change anything below, then tap <b>Save changes</b> at the bottom. Members see the new page straight away.</p>
+    <div id="admin-box"></div>
+  </section>
 </div>
 
 <footer><p id="foot">© 2026 FilmHall — An Unique Distribution System | All Rights Reserved</p></footer>
+<div id="a-toast" role="status"></div>
 
 <script>
-function getId(url){if(!url)return'';if(/^[a-zA-Z0-9_-]{11}$/.test(url))return url;try{const u=new URL(url);if(u.hostname.includes('youtu.be'))return u.pathname.slice(1);if(u.searchParams.get('v'))return u.searchParams.get('v');if(u.pathname.includes('/shorts/'))return u.pathname.split('/shorts/')[1].split('/')[0];if(u.pathname.includes('/embed/'))return u.pathname.split('/embed/')[1].split('/')[0];}catch(e){}return url;}
-async function load(){
-  try{
-    const r=await fetch('community-config.json?_='+Date.now()); const cfg=await r.json();
-    if(cfg.logo) document.getElementById('site-logo').src=cfg.logo;
-    if(cfg.banner){
-      if(cfg.banner.image){const bi=document.getElementById('banner-img');bi.src=cfg.banner.image;bi.style.display='block';}
-      if(cfg.banner.heading) document.getElementById('b-h').textContent=cfg.banner.heading;
-      if(cfg.banner.textEn) document.getElementById('b-en').textContent=cfg.banner.textEn;
-      if(cfg.banner.textOdia) document.getElementById('b-od').textContent=cfg.banner.textOdia;
-      if(cfg.banner.slogan) document.getElementById('b-sl').textContent=cfg.banner.slogan;
+(function () {
+  "use strict";
+  var API = String(window.FILMHALL_OWNER_API || "").replace(/\/+$/, "");
+  var TOKEN = sessionStorage.getItem("community_token") || "", ROLE = sessionStorage.getItem("community_role") || "";
+  function toLogin() { sessionStorage.clear(); location.replace("community-login.html"); }
+  if (!TOKEN || !API) { toLogin(); return; }
+
+  var CFG = {};
+  function $(id) { return document.getElementById(id); }
+  function h(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+  function toast(msg, isErr) { var t = $("a-toast"); t.textContent = msg; t.className = isErr ? "err" : ""; t.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(function () { t.style.display = "none"; }, 3500); }
+  function getId(url) { if (!url) return ""; if (/^[a-zA-Z0-9_-]{11}$/.test(url)) return url; try { var u = new URL(url); if (u.hostname.indexOf("youtu.be") >= 0) return u.pathname.slice(1); if (u.searchParams.get("v")) return u.searchParams.get("v"); if (u.pathname.indexOf("/shorts/") >= 0) return u.pathname.split("/shorts/")[1].split("/")[0]; if (u.pathname.indexOf("/embed/") >= 0) return u.pathname.split("/embed/")[1].split("/")[0]; } catch (e) {} return ""; }
+  function thumbOf(v) { var id = getId(v.url || v.id); return v.thumb || (id ? "https://img.youtube.com/vi/" + id + "/hqdefault.jpg" : ""); }
+
+  function api(path, method, body) {
+    var blob = typeof Blob !== "undefined" && body instanceof Blob;
+    return fetch(API + path, {
+      method: method || "GET",
+      headers: Object.assign({ Authorization: "Bearer " + TOKEN }, body ? { "Content-Type": blob ? "image/jpeg" : "application/json" } : {}),
+      body: body ? (blob ? body : JSON.stringify(body)) : undefined
+    }).catch(function () { throw new Error("Cannot reach the server. Check your internet and try again."); })
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (d) {
+          if (r.status === 401 || (r.status === 403 && /blocked/i.test(d.error || ""))) { toLogin(); throw new Error("Session ended"); }
+          if (!r.ok) throw new Error(d.error || "Error " + r.status);
+          return d;
+        });
+      });
+  }
+
+  /* ---------- the page everyone sees ---------- */
+  function card(img, title, desc) {
+    var c = h("div", "gcard"), i = h("img", "gimg"); i.alt = ""; i.loading = "lazy"; if (img) i.src = img; c.appendChild(i);
+    var inf = h("div", "ginfo"); inf.appendChild(h("div", "gtitle", title || "")); if (desc) inf.appendChild(h("div", "gdesc", desc));
+    c.appendChild(inf); return c;
+  }
+  function fill(listId, emptyId, arr) {
+    var box = $(listId), e = $(emptyId), list = (arr || []).filter(function (x) { return x.published !== false; });
+    box.replaceChildren();
+    if (!list.length) { e.style.display = "block"; return; }
+    e.style.display = "none";
+    list.forEach(function (x) { box.appendChild(card(x.image, x.title, x.description)); });
+  }
+  function render() {
+    var c = CFG, b = c.banner || {}, s = c.social || {};
+    if (c.logo) $("site-logo").src = c.logo;
+    var bi = $("banner-img");
+    if (b.image) { bi.src = b.image; bi.style.display = "block"; } else bi.style.display = "none";
+    $("b-h").textContent = b.heading || ""; $("b-en").textContent = b.textEn || ""; $("b-od").textContent = b.textOdia || ""; $("b-sl").textContent = b.slogan || "";
+    fill("banner-gallery", "bg-empty", c.bannerGallery);
+    fill("latest-gallery", "lg-empty", c.gallery);
+    [["s-fb", s.facebook], ["s-ig", s.instagram], ["s-yt", s.youtube], ["s-ytg", s.youtubeGroup]].forEach(function (p) {
+      var a = $(p[0]); if (p[1]) { a.href = p[1]; a.style.display = "flex"; } else a.style.display = "none";
+    });
+    var vg = $("vgrid"), ve = $("vempty"), vv = (c.learningVideos || []).filter(function (x) { return x.published !== false; });
+    vg.replaceChildren();
+    if (!vv.length) ve.style.display = "block";
+    else {
+      ve.style.display = "none";
+      vv.forEach(function (x) {
+        var a = h("a", "vcard"); a.href = x.url || ("https://www.youtube.com/watch?v=" + getId(x.id)); a.target = "_blank"; a.rel = "noopener noreferrer";
+        var im = h("img", "vimg"); im.alt = ""; im.loading = "lazy"; if (thumbOf(x)) im.src = thumbOf(x); a.appendChild(im);
+        var inf = h("div", "vinfo"); inf.appendChild(h("div", "vtitle", x.title || "Video")); if (x.description) inf.appendChild(h("div", "vdesc", x.description)); inf.appendChild(h("span", "vwatch", "Watch Video ›"));
+        a.appendChild(inf); vg.appendChild(a);
+      });
     }
-    const bg=(cfg.bannerGallery||[]).filter(x=>x.published!==false);
-    const bgd=document.getElementById('banner-gallery'); const bge=document.getElementById('bg-empty');
-    if(bg.length===0)bge.style.display='block'; else{bge.style.display='none'; for(const x of bg){const c=document.createElement('div');c.className='gcard';c.innerHTML=`<img class="gimg" src="${x.image||''}"><div class="ginfo"><div class="gtitle">${x.title||''}</div>${x.description?'<div class="gdesc">'+x.description+'</div>':''}</div>`;bgd.appendChild(c);}}
-    const s=cfg.social||{};
-    if(s.facebook){const el=document.getElementById('s-fb');el.href=s.facebook;el.style.display='flex';}
-    if(s.instagram){const el=document.getElementById('s-ig');el.href=s.instagram;el.style.display='flex';}
-    if(s.youtube){const el=document.getElementById('s-yt');el.href=s.youtube;el.style.display='flex';}
-    if(s.youtubeGroup){const el=document.getElementById('s-ytg');el.href=s.youtubeGroup;el.style.display='flex';}
-    const lg=(cfg.gallery||[]).filter(x=>x.published!==false);
-    const lgd=document.getElementById('latest-gallery'); const lge=document.getElementById('lg-empty');
-    if(lg.length===0)lge.style.display='block'; else{lge.style.display='none'; for(const x of lg){const c=document.createElement('div');c.className='gcard';c.innerHTML=`<img class="gimg" src="${x.image||''}"><div class="ginfo"><div class="gtitle">${x.title||''}</div>${x.description?'<div class="gdesc">'+x.description+'</div>':''}</div>`;lgd.appendChild(c);}}
-    const vv=(cfg.learningVideos||[]).filter(x=>x.published!==false);
-    const vgd=document.getElementById('vgrid'); const ve=document.getElementById('vempty');
-    if(vv.length===0)ve.style.display='block'; else{ve.style.display='none'; for(const x of vv){const id=getId(x.url||x.id);const th=x.thumb||(id?`https://img.youtube.com/vi/${id}/hqdefault.jpg`:'');const a=document.createElement('a');a.className='vcard';a.href=x.url||`https://www.youtube.com/watch?v=${id}`;a.target='_blank';a.innerHTML=`<img class="vimg" src="${th}"><div class="vinfo"><div class="vtitle">${x.title||'Video'}</div>${x.description?'<div class="vdesc">'+x.description+'</div>':''}<span class="vwatch">Watch Video ›</span></div>`;vgd.appendChild(a);}}
-    if(cfg.footerText) document.getElementById('foot').textContent=cfg.footerText;
-  }catch(e){}
-}
-load();
+    if (c.footerText) $("foot").textContent = c.footerText;
+  }
+
+  /* ---------- admin section (community admin only) ---------- */
+  function prep(file, max, q) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        var sc = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)), cv = document.createElement("canvas");
+        cv.width = Math.round(img.naturalWidth * sc); cv.height = Math.round(img.naturalHeight * sc);
+        var x = cv.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, cv.width, cv.height); x.imageSmoothingQuality = "high"; x.drawImage(img, 0, 0, cv.width, cv.height);
+        URL.revokeObjectURL(url);
+        (function tryQ(qq) { cv.toBlob(function (b) { if (!b) return reject(new Error("Could not process that photo.")); if (b.size <= 2400000 || qq <= 0.55) resolve(b); else tryQ(qq - 0.07); }, "image/jpeg", qq); })(q);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("That file is not a photo I can read.")); };
+      img.src = url;
+    });
+  }
+  function uploadPhoto(file, max) { return prep(file, max, 0.9).then(function (b) { return api("/community/upload", "POST", b); }).then(function (r) { return r.url; }); }
+  function guard(btn, work, okMsg) {
+    btn.disabled = true;
+    return Promise.resolve().then(work).then(function () { if (okMsg) toast(okMsg); }, function (e) { if (e.message !== "Session ended") toast(e.message, true); }).then(function () { btn.disabled = false; });
+  }
+  function lab(text, node) { var w = h("div"); w.appendChild(h("label", "a-lab", text)); w.appendChild(node); return w; }
+  function textField(obj, key, label, multi) {
+    var i = h(multi ? "textarea" : "input"); if (!multi) i.type = "text"; i.value = obj[key] || ""; i.oninput = function () { obj[key] = i.value; };
+    return lab(label, i);
+  }
+  function linkField(obj, key, label, hint) {
+    var i = h("input"); i.type = "url"; i.placeholder = hint || "https://"; i.value = obj[key] || ""; i.oninput = function () { obj[key] = i.value.trim(); };
+    return lab(label, i);
+  }
+  function photoField(obj, key, label, max) {
+    var w = h("div"), pv = h("img", "a-prev"), f = h("input"); f.type = "file"; f.accept = "image/*"; pv.alt = "";
+    function show() { if (obj[key]) { pv.src = obj[key]; pv.style.display = "block"; } else pv.style.display = "none"; }
+    show();
+    f.onchange = function () {
+      var file = f.files[0]; f.value = ""; if (!file) return;
+      toast("Uploading…");
+      uploadPhoto(file, max).then(function (u) { obj[key] = u; show(); toast("Photo ready. Tap Save changes to publish."); }, function (e) { toast(e.message, true); });
+    };
+    w.appendChild(h("label", "a-lab", label)); w.appendChild(pv); w.appendChild(f); return w;
+  }
+  function listEditor(title, arr, kind, note) {
+    var wrap = h("div", "a-card"), holder = h("div");
+    wrap.appendChild(h("h3", null, title)); if (note) wrap.appendChild(h("p", "a-note", note)); wrap.appendChild(holder);
+    function move(i, d) { var j = i + d; if (j < 0 || j >= arr.length) return; var t = arr[i]; arr[i] = arr[j]; arr[j] = t; draw(); }
+    function draw() {
+      holder.replaceChildren();
+      arr.forEach(function (it, i) {
+        var c = h("div", "a-item");
+        if (kind === "photo") c.appendChild(photoField(it, "image", "Photo", 1400));
+        else {
+          var pv = h("img", "a-prev"), u = h("input"); pv.alt = ""; u.type = "url"; u.placeholder = "Paste the YouTube link (unlisted is fine)"; u.value = it.url || "";
+          var sync = function () { var t = thumbOf(it); if (t) { pv.src = t; pv.style.display = "block"; } else pv.style.display = "none"; };
+          u.oninput = function () { it.url = u.value.trim(); it.id = getId(it.url); sync(); };
+          sync(); c.appendChild(pv); c.appendChild(lab("Video link (the picture above appears automatically)", u));
+        }
+        c.appendChild(textField(it, "title", "Title")); c.appendChild(textField(it, "description", "Description (optional)"));
+        var pub = h("input"); pub.type = "checkbox"; pub.checked = it.published !== false; pub.onchange = function () { it.published = pub.checked; };
+        var pl = h("label", "a-lab"); pl.style.display = "flex"; pl.style.gap = "8px"; pl.style.alignItems = "center"; pl.appendChild(pub); pl.appendChild(document.createTextNode("Show on the page"));
+        c.appendChild(pl);
+        var bt = h("div", "a-btns"), up = h("button", "a-btn", "Move up"), dn = h("button", "a-btn", "Move down"), del = h("button", "a-btn del", "Delete");
+        [up, dn, del].forEach(function (b) { b.type = "button"; });
+        up.onclick = function () { move(i, -1); }; dn.onclick = function () { move(i, 1); };
+        del.onclick = function () { if (confirm("Delete this item?")) { arr.splice(i, 1); draw(); } };
+        bt.appendChild(up); bt.appendChild(dn); bt.appendChild(del); c.appendChild(bt); holder.appendChild(c);
+      });
+    }
+    draw();
+    var add = h("button", "a-btn main", kind === "photo" ? "+ Add photo" : "+ Add video"); add.type = "button"; add.style.marginTop = "6px";
+    if (kind === "photo") {
+      var f = h("input"); f.type = "file"; f.accept = "image/*"; f.style.display = "none";
+      add.onclick = function () { f.click(); };
+      f.onchange = function () {
+        var file = f.files[0]; f.value = ""; if (!file) return;
+        guard(add, function () { toast("Uploading…"); return uploadPhoto(file, 1400).then(function (u) { arr.push({ image: u, title: "", description: "", published: true }); draw(); }); }, "Photo added. Tap Save changes to publish.");
+      };
+      wrap.appendChild(f);
+    } else add.onclick = function () { arr.push({ url: "", id: "", title: "", description: "", thumb: "", published: true }); draw(); };
+    wrap.appendChild(add); return wrap;
+  }
+  function buildAdmin() {
+    $("admin-sec").hidden = false;
+    var box = $("admin-box"); box.replaceChildren();
+    CFG.banner = CFG.banner || {}; CFG.social = CFG.social || {};
+    CFG.bannerGallery = CFG.bannerGallery || []; CFG.gallery = CFG.gallery || []; CFG.learningVideos = CFG.learningVideos || [];
+
+    var a = h("div", "a-card"); a.appendChild(h("h3", null, "Top banner"));
+    a.appendChild(photoField(CFG.banner, "image", "Banner photo", 1800));
+    a.appendChild(textField(CFG.banner, "heading", "Heading")); a.appendChild(textField(CFG.banner, "textEn", "English line")); a.appendChild(textField(CFG.banner, "textOdia", "Odia line")); a.appendChild(textField(CFG.banner, "slogan", "Slogan"));
+    box.appendChild(a);
+
+    var s = h("div", "a-card"); s.appendChild(h("h3", null, "Social buttons")); s.appendChild(h("p", "a-note", "Paste the full link. Leave a box empty to hide that button."));
+    s.appendChild(linkField(CFG.social, "facebook", "Facebook link")); s.appendChild(linkField(CFG.social, "instagram", "Instagram link"));
+    s.appendChild(linkField(CFG.social, "youtube", "YouTube link")); s.appendChild(linkField(CFG.social, "youtubeGroup", "YouTube group link"));
+    box.appendChild(s);
+
+    box.appendChild(listEditor("Gallery photos (top row)", CFG.bannerGallery, "photo"));
+    box.appendChild(listEditor("Latest gallery photos", CFG.gallery, "photo"));
+    box.appendChild(listEditor("Learning videos", CFG.learningVideos, "video", "Paste each unlisted YouTube link. The picture shows here and on the page automatically."));
+
+    var f = h("div", "a-card"); f.appendChild(h("h3", null, "Footer")); f.appendChild(textField(CFG, "footerText", "Footer text")); box.appendChild(f);
+
+    var save = h("button", "a-btn main", "Save changes"); save.type = "button"; save.style.padding = "12px 22px";
+    save.onclick = function () { guard(save, function () { return api("/community/content", "PUT", CFG).then(function () { render(); }); }, "Saved. Members see the new page now."); };
+    box.appendChild(save);
+  }
+
+  $("logout").onclick = toLogin;
+  api("/community/content").then(function (d) { CFG = d.content || {}; render(); if (ROLE === "admin") buildAdmin(); })
+    .catch(function (e) { if (e.message !== "Session ended") toast(e.message, true); });
+})();
 </script>
 </body>
 </html>
