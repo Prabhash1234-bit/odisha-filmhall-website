@@ -3,8 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
 <title>Community Login - FilmHall Odisha</title>
 <link rel="stylesheet" href="style.css?v=20261014a">
+<script src="config.js?v=20261030a"></script>
 </head>
 <body class="inner-page">
   <header class="inner-header">
@@ -19,16 +21,16 @@
       <h1 style="text-align:center;color:#C21E56;margin-bottom:30px;">Community Login</h1>
       <form id="login-form">
         <div style="margin-bottom:20px;">
-          <label style="display:block;margin-bottom:8px;font-weight:600;">Mobile Number</label>
-          <input type="text" id="login-mobile" required style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;box-sizing:border-box;">
+          <label for="login-mobile" style="display:block;margin-bottom:8px;font-weight:600;">Mobile Number</label>
+          <input type="text" id="login-mobile" inputmode="numeric" autocomplete="username" required style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;box-sizing:border-box;">
         </div>
         <div style="margin-bottom:20px;">
-          <label style="display:block;margin-bottom:8px;font-weight:600;">Password</label>
-          <input type="password" id="login-password" required style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;box-sizing:border-box;">
+          <label for="login-password" style="display:block;margin-bottom:8px;font-weight:600;">Password</label>
+          <input type="password" id="login-password" autocomplete="current-password" required style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;box-sizing:border-box;">
         </div>
-        <button type="submit" style="width:100%;padding:12px;background:linear-gradient(135deg,#C21E56,#8E1440);color:white;border:none;border-radius:8px;font-size:16px;font-weight:600;cursor:pointer;">Login</button>
+        <button type="submit" id="login-btn" style="width:100%;padding:12px;background:linear-gradient(135deg,#C21E56,#8E1440);color:white;border:none;border-radius:8px;font-size:16px;font-weight:600;cursor:pointer;">Login</button>
       </form>
-      <p id="login-error" style="color:red;text-align:center;margin-top:15px;display:none;"></p>
+      <p id="login-error" role="alert" style="color:red;text-align:center;margin-top:15px;display:none;"></p>
       <p style="text-align:center;margin-top:20px;color:#666;font-size:14px;">Authorized persons only</p>
     </section>
   </main>
@@ -38,30 +40,29 @@
   </footer>
 
   <script>
-    document.getElementById('login-form').addEventListener('submit', async function(e) {
-      e.preventDefault();
-      var mobile = document.getElementById('login-mobile').value.trim();
-      var pwd = document.getElementById('login-password').value.trim();
-      var err = document.getElementById('login-error');
-      err.style.display = 'none';
-      try {
-        const res = await fetch('community-config.json?_=' + Date.now());
-        const cfg = await res.json();
-        const users = cfg.users || [];
-        const found = users.find(u => u.mobile == mobile && u.password == pwd);
-        if (found) {
-          sessionStorage.setItem('community_auth', 'true');
-          sessionStorage.setItem('community_user', mobile);
-          window.location.href = 'community-dashboard.html';
-        } else {
-          err.textContent = 'Invalid mobile number or password';
-          err.style.display = 'block';
-        }
-      } catch(ex) {
-        err.textContent = 'Unable to login. Please try again.';
-        err.style.display = 'block';
-      }
-    });
+    (function () {
+      var API = String(window.FILMHALL_OWNER_API || '').replace(/\/+$/, '');
+      var err = document.getElementById('login-error'), btn = document.getElementById('login-btn');
+      function show(msg) { err.textContent = msg; err.style.display = 'block'; }
+      document.getElementById('login-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        err.style.display = 'none';
+        if (!API) { show('Login is not set up yet. Please contact FilmHall.'); return; }
+        var mobile = document.getElementById('login-mobile').value.trim();
+        var pwd = document.getElementById('login-password').value;
+        btn.disabled = true;
+        fetch(API + '/community/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mobile: mobile, password: pwd }) })
+          .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, d: d }; }); })
+          .then(function (x) {
+            if (!x.ok) { show(x.d.error || 'Unable to login. Please try again.'); btn.disabled = false; return; }
+            sessionStorage.setItem('community_token', x.d.token);
+            sessionStorage.setItem('community_role', x.d.role);
+            sessionStorage.setItem('community_auth', 'true');
+            window.location.href = 'community-dashboard.html';
+          })
+          .catch(function () { show('Unable to login. Check your internet and try again.'); btn.disabled = false; });
+      });
+    })();
   </script>
 </body>
 </html>
