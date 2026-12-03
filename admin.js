@@ -230,14 +230,14 @@
     var out = el("button", null, "Log out"); out.onclick = function () { logout("You are logged out."); };
     bar.appendChild(logo); bar.appendChild(el("h1", null, "Website admin")); bar.appendChild(out);
     var tabs = el("div", "tabs");
-    [["halls", "Film halls"], ["home", "Home page"], ["social", "Social links"], ["owners", "Hall owners"]].forEach(function (t) {
+    [["halls", "Film halls"], ["home", "Home page"], ["social", "Social links"], ["owners", "Hall owners"], ["community", "Community"]].forEach(function (t) {
       var b = el("button", tab === t[0] ? "on" : "", t[1]);
       b.onclick = function () { tab = t[0]; render(); };
       tabs.appendChild(b);
     });
     head.appendChild(bar); head.appendChild(tabs);
     var main = el("main");
-    ({ halls: hallsTab, home: homeTab, social: socialTab, owners: ownersTab })[tab](main);
+    ({ halls: hallsTab, home: homeTab, social: socialTab, owners: ownersTab, community: communityTab })[tab](main);
     app.appendChild(head); app.appendChild(main);
   }
 
@@ -788,6 +788,99 @@
   function ownerStart() {
     owApi("/me").then(function (d) { OWNER_HALL = d.hall; OWNER_LOCAL = {}; renderOwner(); })
       .catch(function (e) { if (e.message !== "Session ended") showChooser(e.message); });
+  }
+
+
+  /* ---------- Community (logins for the private community page) ---------- */
+  function showMemberCreds(box, mobile, password) {
+    box.replaceChildren();
+    var c = el("div", "card"); c.style.borderColor = "var(--accent)";
+    c.appendChild(el("h2", null, "Give this login to the community member"));
+    c.appendChild(el("p", "muted", "The password is shown only now. Copy it before you leave this page."));
+    var text = "Page: odisha.filmhall.in/community.html\nMobile: " + mobile + "\nPassword: " + password;
+    var t = el("p", null, text); t.style.cssText = "white-space:pre-wrap;font-family:monospace;font-size:16px;margin:8px 0";
+    var cp = el("button", "primary", "Copy");
+    cp.onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { toast("Copied"); }, function () { toast("Copy it by hand from the screen.", true); }); };
+    c.appendChild(t); c.appendChild(cp); box.appendChild(c);
+  }
+  function communityTab(main) {
+    var card = el("div", "card");
+    if (!OWNER_API) {
+      card.appendChild(el("h2", null, "Community"));
+      card.appendChild(el("p", "muted", "The owner service is not set up yet (FILMHALL_OWNER_API in config.js)."));
+      main.appendChild(card); return;
+    }
+    if (!sessionStorage.getItem(ADMIN_KEY_STORE)) {
+      card.appendChild(el("h2", null, "Owner admin key"));
+      card.appendChild(el("p", "muted", "Enter the ADMIN_KEY you saved when you set up the owner service."));
+      var k = input("", "password"), b = el("button", "primary", "Connect"); b.style.marginTop = "10px";
+      b.onclick = function () {
+        busy(b, function () {
+          sessionStorage.setItem(ADMIN_KEY_STORE, k.value.trim());
+          return oapi("/admin/community/members").then(function () { render(); return "Connected"; }, function (e) { sessionStorage.removeItem(ADMIN_KEY_STORE); throw e; });
+        });
+      };
+      card.appendChild(k); card.appendChild(b); main.appendChild(card); return;
+    }
+
+    var credsBox = el("div"), list = el("div");
+    var imp = el("div", "card");
+    imp.appendChild(el("h2", null, "Move the current community page into the private store"));
+    imp.appendChild(el("p", "muted", "Do this once. It copies the photos, links and videos of the community page from the old public file. Passwords are never copied."));
+    var ib = el("button", "primary", "Import now");
+    ib.onclick = function () {
+      busy(ib, function () {
+        return fetch("community-config.json?_=" + Date.now(), { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("Could not read community-config.json"); return r.json(); })
+          .then(function (cfg) { return oapi("/admin/community/content", "PUT", cfg); })
+          .then(function () { return "Imported. Now replace community-config.json in your repo with the empty one."; });
+      });
+    };
+    imp.appendChild(ib);
+
+    var create = el("div", "card");
+    create.appendChild(el("h2", null, "Create a community login"));
+    create.appendChild(el("p", "muted", "A member can view the community page. A community admin can also edit it at the bottom of that page."));
+    var mob = input(""), pass = input(randomPassword()), role = el("select");
+    mob.placeholder = "Mobile number (digits only)"; mob.inputMode = "numeric";
+    [["member", "Community member (can view)"], ["admin", "Community admin (can view and edit)"]].forEach(function (o) { var op = el("option", null, o[1]); op.value = o[0]; role.appendChild(op); });
+    var gen = el("button", null, "New random password"); gen.onclick = function () { pass.value = randomPassword(); };
+    var make = el("button", "primary", "Create login"); make.style.marginLeft = "8px";
+    make.onclick = function () {
+      busy(make, function () {
+        var m = mob.value.trim(), p = pass.value;
+        return oapi("/admin/community/members", "POST", { mobile: m, password: p, role: role.value }).then(function () {
+          showMemberCreds(credsBox, m, p); mob.value = ""; pass.value = randomPassword(); load();
+          return "Login created. Copy it from the box above.";
+        });
+      });
+    };
+    create.appendChild(field("Mobile number", mob)); create.appendChild(field("Role", role)); create.appendChild(field("Password", pass));
+    var br = el("div"); br.style.marginTop = "12px"; br.appendChild(gen); br.appendChild(make); create.appendChild(br);
+
+    function load() {
+      list.replaceChildren(el("p", "muted", "Loading…"));
+      oapi("/admin/community/members").then(function (d) {
+        list.replaceChildren();
+        if (!d.members.length) list.appendChild(el("p", "muted", "No community logins yet."));
+        d.members.forEach(function (m) {
+          var c = el("div", "card");
+          c.appendChild(el("h2", null, m.mobile + (m.role === "admin" ? "  (admin)" : "") + (m.blocked ? "  (BLOCKED)" : "")));
+          c.appendChild(el("p", "muted", m.last_login ? "last login " + new Date(m.last_login).toLocaleString() : "never logged in"));
+          var row = el("div", "row"), enc2 = encodeURIComponent(m.mobile);
+          var blk = el("button", m.blocked ? "primary" : "danger", m.blocked ? "Unblock" : "Block");
+          blk.onclick = function () { busy(blk, function () { return oapi("/admin/community/members/" + enc2 + "/block", "POST", { blocked: !m.blocked }).then(function () { load(); return m.blocked ? "Unblocked" : "Blocked"; }); }); };
+          var rst = el("button", null, "Reset password");
+          rst.onclick = function () {
+            var np = randomPassword();
+            busy(rst, function () { return oapi("/admin/community/members/" + enc2 + "/password", "POST", { password: np }).then(function () { showMemberCreds(credsBox, m.mobile, np); window.scrollTo(0, 0); return "Password changed. Copy it from the box above."; }); });
+          };
+          var del = el("button", "danger", "Delete");
+          del.onclick = function () { if (!confirm("Delete the login " + m.mobile + "?")) return; busy(del, function () { return oapi("/admin/community/members/" + enc2, "DELETE").then(function () { load(); return "Deleted"; }); }); };
+          row.appendChild(blk); row.appendChild(rst); row.appendChild(del); c.appendChild(row); list.appendChild(c);
+        });
+      }).catch(function (e) { list.replaceChildren(el("p", "muted", e.message)); });
+    }
+    main.appendChild(credsBox); main.appendChild(imp); main.appendChild(create); main.appendChild(list); load();
   }
 
   if (token()) start().catch(function (e) { showLogin(e.message === "Token rejected" ? "" : e.message); });
